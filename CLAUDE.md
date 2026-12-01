@@ -8,12 +8,12 @@ User-facing behaviour and parameters are described in `README.md` and the manual
 ## Build
 
 ```bash
-mvn clean package                      # test, assemble component(s), copy them to ${custom_component_folder}
+mvn clean install                      # test, assemble component(s), copy them to ${custom_component_folder}
 mvn test -Dtest=SomeTest#someMethod   # single test class or method
 ```
 
-Java 8; `cimt-talendcomp-maven-plugin` 3.3. `custom_component_folder` is defined in `~/.m2/settings.xml`.
-These tests reference local paths, servers or credentials on the author's machine and will likely fail elsewhere: `TestDestinationName`, `TestTableInput`. Use `-DskipTests` when they are unavailable.
+Java 8; `cimt-talendcomp-maven-plugin` 5.0: the components are assembled in the phase `install`, `mvn package` only builds the jar. `custom_component_folder` is defined in `~/.m2/settings.xml`.
+`TestDestinationName` references local paths, servers or credentials on the author's machine and will likely fail elsewhere; use `-DskipTests` when they are unavailable. `ping` and `testQueryInTestMode` in `TestTableInput` need a SAPRFCProxyServer in test mode at `localhost:9999` (`SAPRFCProxyServer/start-testmode.sh` with sapjco3-mock 0.3+) and are skipped without it.
 
 ## Structure
 
@@ -21,5 +21,5 @@ These tests reference local paths, servers or credentials on the author's machin
 - `src/main/components/<Name>/`: `<Name>_java.xml` (descriptor), `*.javajet` (code-generation templates), `<Name>_messages.properties` (labels, `LONG_NAME` required) and the icon. A parameter change usually touches all three plus the library.
 - Components: tSAPRFCConnection, tSAPRFCTableInput, tSAPRFCClose. Each has its own plugin `<execution>` in `pom.xml`.
   Only tSAPRFCConnection bundles the jars; the others set `noJars` and need a jar-bundling component in the same job.
-- Generated at `package`, do not hand-edit: the `<IMPORTS>` block and HEADER `VERSION`/`RELEASE_DATE` in `_java.xml`, and jars in the component folders. Bump the version in `pom.xml`.
+- Generated at `install`, do not hand-edit: the `<IMPORTS>` block and HEADER `VERSION`/`RELEASE_DATE` in `_java.xml`, and jars in the component folders. Bump the version in `pom.xml`.
 - `org/apache/http/impl/io/ChunkedInputStream.java` is a patched copy that shadows the Apache HttpCore class.
