@@ -152,7 +152,8 @@ public class TableInputImpl implements TableInput {
 		String line = null;
 		if (rawLine.contains("[") && rawLine.contains("]") == false) {
 			// first root element found, we skip this line
-			rawLine = resultReader.readLine();
+			// use readNextLine to skip empty lines: an empty result is sent as "[", "" and "]"
+			rawLine = readNextLine();
 			if (rawLine == null) {
 				throw streamEndedEarly();
 			}
