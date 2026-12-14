@@ -5,7 +5,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>de.jlo.talendcomp</groupId>
 	<artifactId>jlo-talendcomp-saprfc</artifactId>
-	<version>3.4</version>
+	<version>4.0</version>
 	<properties>
 		<encoding>UTF-8</encoding>
 	</properties>
@@ -43,6 +43,13 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<!-- runs the javajet templates in the tests (TestTemplates, Test*Generated) -->
+			<groupId>io.github.jlolling</groupId>
+			<artifactId>mock-talend-javajet</artifactId>
+			<version>1.0</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>org.apache.httpcomponents</groupId>
 			<artifactId>httpclient</artifactId>
 			<version>4.5.14</version>
@@ -72,8 +79,7 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.16.0</version>
 				<configuration>
-					<source>1.8</source>
-					<target>1.8</target>
+					<release>17</release>
 				</configuration>
 			</plugin>
 			<plugin>
