@@ -12,8 +12,8 @@ mvn clean install                      # test, assemble component(s), copy them 
 mvn test -Dtest=SomeTest#someMethod   # single test class or method
 ```
 
-Java 8; `cimt-talendcomp-maven-plugin` 5.0: the components are assembled in the phase `install`, `mvn package` only builds the jar. `custom_component_folder` is defined in `~/.m2/settings.xml`.
-`TestDestinationName` references local paths, servers or credentials on the author's machine and will likely fail elsewhere; use `-DskipTests` when they are unavailable. `ping` and `testQueryInTestMode` in `TestTableInput` need a SAPRFCProxyServer in test mode at `localhost:9999` (`SAPRFCProxyServer/start-testmode.sh` with sapjco3-mock 0.3+) and are skipped without it.
+Java 17 (`<release>17</release>`, since version 4.0); `cimt-talendcomp-maven-plugin` 5.0: the components are assembled in the phase `install`, `mvn package` only builds the jar. `custom_component_folder` is defined in `~/.m2/settings.xml`.
+`TestDestinationName` references local paths, servers or credentials on the author's machine and will likely fail elsewhere; use `-DskipTests` when they are unavailable. `ping` and `testQueryInTestMode` in `TestTableInput` need a SAPRFCProxyServer in test mode at `localhost:9999` (`SAPRFCProxyServer/start-testmode.sh` with sapjco3-mock 0.3+) and are skipped without it. Template tests use the test dependency `io.github.jlolling:mock-talend-javajet`: `TestTemplates` compiles all javajet files and generates every phase with the defaults from `_java.xml`; `TestTableInputGenerated` generates a job (Connection via proxy, TableInput on `MAKT`, Close) from the real templates and compiles it, running it needs the same proxy and is skipped without it. Use this pattern for new template tests.
 
 ## Structure
 
