@@ -26,6 +26,7 @@ public class DestinationImpl implements Destination {
 	private HttpClient httpClient = null;
 	// clients of the table inputs which are not finished yet
 	private final Set<HttpClient> openQueryClients = ConcurrentHashMap.newKeySet();
+	private int pingTimeout = DriverImpl.DEFAULT_PING_TIMEOUT;
 	private ObjectNode destinationNode = null;
 	private final static ObjectMapper objectMapper = new ObjectMapper();
 	
@@ -34,12 +35,16 @@ public class DestinationImpl implements Destination {
 		destinationNode = setupDestinationNode(cp);
 	}
 	
+	void setPingTimeout(int pingTimeout) {
+		this.pingTimeout = pingTimeout;
+	}
+	
 	@Override
 	public void ping() throws Exception {
 		try {
 			ObjectNode requestNode = objectMapper.createObjectNode();
 			requestNode.set("destination", destinationNode);
-			this.httpClient.sapping(requestNode);
+			this.httpClient.sapping(requestNode, pingTimeout);
 		} catch (Exception e) {
 			throw new Exception("Connection check (ping) failed: " + e.getMessage(), e);
 		}

@@ -60,7 +60,6 @@ public class HttpClient {
 	private int socketTimeout = 0;
 	private int countQueryRuns = 0;
 	private int maxQueriesBeforeReconnect = 2;
-	private static final int PING_TIMEOUT_SECONDS = 30;
 	private InputStream contentInputStream = null;
 	
 	public HttpClient(String baseUrl, String user, String password, int timeout, int socketTimeout) throws Exception {
@@ -216,8 +215,11 @@ public class HttpClient {
 		return post(path, requestNode, true, timeout);
 	}
 
-	public void sapping(JsonNode destinationNode) throws Exception {
-		BufferedReader resultReader = post("sap-ping", destinationNode, false, PING_TIMEOUT_SECONDS);
+	/**
+	 * @param timeout read timeout in seconds, 0 means no limit
+	 */
+	public void sapping(JsonNode destinationNode, int timeout) throws Exception {
+		BufferedReader resultReader = post("sap-ping", destinationNode, false, timeout);
 		releaseCurrentConnections();
 		if (resultReader != null) {
 			resultReader.close();

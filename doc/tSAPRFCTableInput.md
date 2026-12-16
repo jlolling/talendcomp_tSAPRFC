@@ -2,7 +2,7 @@
 
 Reads the rows of one SAP table or view and delivers them as flow. Part of the [tSAPRFC suite](tSAPRFC.md).
 
-> **Applies to:** component version 4.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 4.2 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tSAPRFC.md#parameter-input-kinds).
 
 ## Contents

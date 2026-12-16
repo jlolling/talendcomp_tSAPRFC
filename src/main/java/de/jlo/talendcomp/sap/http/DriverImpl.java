@@ -10,6 +10,8 @@ public class DriverImpl implements Driver {
 	private String httpUser = null;
 	private String httpPassword = null;
 	private int readTimeout = 0;
+	static final int DEFAULT_PING_TIMEOUT = 30;
+	private int pingTimeout = DEFAULT_PING_TIMEOUT;
 	
 	public DriverImpl() {}
 	
@@ -20,6 +22,22 @@ public class DriverImpl implements Driver {
 		return new HttpClient(serviceBaseUrl, httpUser, httpPassword, 10000, readTimeout);
 	}
 	
+	public int getPingTimeout() {
+		return pingTimeout;
+	}
+
+	/**
+	 * @param pingTimeout read timeout of the connection check in seconds, 0 means no limit, null keeps the default
+	 */
+	public void setPingTimeout(Integer pingTimeout) {
+		if (pingTimeout != null) {
+			if (pingTimeout < 0) {
+				throw new IllegalArgumentException("Ping timeout cannot be negative: " + pingTimeout);
+			}
+			this.pingTimeout = pingTimeout;
+		}
+	}
+
 	public int getReadTimeout() {
 		return readTimeout;
 	}
@@ -33,6 +51,7 @@ public class DriverImpl implements Driver {
 	@Override
 	public Destination createDestination(ConnectionProperties connProp) throws Exception {
 		DestinationImpl destination = new DestinationImpl(createHttpClient(), connProp);
+		destination.setPingTimeout(pingTimeout);
 		return destination;
 	}
 

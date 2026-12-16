@@ -2,7 +2,7 @@
 
 Releases the connection set up by a [tSAPRFCConnection](tSAPRFCConnection.md). Part of the [tSAPRFC suite](tSAPRFC.md).
 
-> **Applies to:** component version 4.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 4.2 (`pom.xml`), code state December 2026.
 
 ## How it works
 
