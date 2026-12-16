@@ -36,11 +36,22 @@ public class DriverManager {
 	 * @throws Exception
 	 */
 	public Driver getDriverService(String serviceUrl, String serviceUser, String servicePassword) throws Exception {
+		return getDriverService(serviceUrl, serviceUser, servicePassword, null);
+	}
+
+	/**
+	 * Returns the driver implementation for using service
+	 * @param pingTimeout timeout of the connection check in seconds, 0 means no limit, null means the default
+	 * @return driver instance - actually a instance of DriverImpl
+	 * @throws Exception
+	 */
+	public Driver getDriverService(String serviceUrl, String serviceUser, String servicePassword, Integer pingTimeout) throws Exception {
 		// Because this class does not expect sapjco3 classes, we can use it here directly
 		de.jlo.talendcomp.sap.http.DriverImpl driver = new de.jlo.talendcomp.sap.http.DriverImpl();
 		driver.setServiceBaseUrl(serviceUrl);
 		driver.setHttpUser(serviceUser);
 		driver.setHttpPassword(servicePassword);
+		driver.setPingTimeout(pingTimeout);
 		return driver;
 	}
 

@@ -2,6 +2,7 @@ package de.jlo.talendcomp.sap.http;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.io.OutputStream;
@@ -33,6 +34,7 @@ public class TestHttpTableInput {
 	private HttpServer server;
 	private ExecutorService executor;
 	private Destination destination;
+	private volatile long pingDelay = 0;
 
 	@Before
 	public void setup() throws Exception {
@@ -41,6 +43,11 @@ public class TestHttpTableInput {
 		server.setExecutor(executor);
 		server.createContext("/sap-ping", ex -> {
 			ex.getRequestBody().readAllBytes();
+			try {
+				Thread.sleep(pingDelay);
+			} catch (InterruptedException e) {
+				// server is stopped
+			}
 			ex.sendResponseHeaders(202, -1);
 			ex.close();
 		});
@@ -57,8 +64,12 @@ public class TestHttpTableInput {
 			}
 		});
 		server.start();
-		destination = DriverManager.getInstance()
-				.getDriverService("http://" + server.getAddress().getAddress().getHostAddress() + ":" + server.getAddress().getPort(), null, null)
+		destination = createDestination(null);
+	}
+
+	private Destination createDestination(Integer pingTimeout) throws Exception {
+		return DriverManager.getInstance()
+				.getDriverService("http://" + server.getAddress().getAddress().getHostAddress() + ":" + server.getAddress().getPort(), null, null, pingTimeout)
 				.createDestination(new ApplicationServerProperties()
 						.setHost("host").setClient("100").setUser("user").setPassword(PASSWORD).setLanguage("EN").setSystemNumber("00"));
 	}
@@ -79,6 +90,18 @@ public class TestHttpTableInput {
 		in.prepare();
 		in.execute();
 		return in;
+	}
+
+	@Test(timeout = 60000)
+	public void testPingTimeout() throws Exception {
+		pingDelay = 1500;
+		Exception e = assertThrows(Exception.class, () -> createDestination(1).ping());
+		assertTrue(e.getMessage(), e.getMessage().contains("Read timed out"));
+		// long enough, no limit and default
+		createDestination(10).ping();
+		createDestination(0).ping();
+		createDestination(null).ping();
+		assertThrows(IllegalArgumentException.class, () -> createDestination(-1));
 	}
 
 	@Test

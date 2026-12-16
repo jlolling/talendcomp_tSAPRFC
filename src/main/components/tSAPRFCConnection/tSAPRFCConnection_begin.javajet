@@ -25,6 +25,10 @@
     String connMethod = ElementParameterParser.getValue(node,"__CONNECTION_METHOD__");
     boolean useService = "PROXY_SERVICE".equals(connMethod);
     String serviceBaseUrl = ElementParameterParser.getValue(node,"__PROXY_SERVICE_URL__");
+    String pingTimeout = ElementParameterParser.getValue(node,"__PING_TIMEOUT__");
+    if (pingTimeout == null || pingTimeout.trim().isEmpty()) {
+    	pingTimeout = "null"; // use the default of the library
+    }
 %>
     de.jlo.talendcomp.sap.ConnectionProperties properties_<%=cid%> = null;
 <%  if ("APPLICATIONSERVER".equalsIgnoreCase(serverType)) { %>
@@ -46,7 +50,7 @@
 			.setPassword(<%=password%>);
 <%  } %>
 <%	if (useService) { %>
-	de.jlo.talendcomp.sap.Driver driver_<%=cid%> = de.jlo.talendcomp.sap.DriverManager.getInstance().getDriverService(<%=serviceBaseUrl%>, null, null);
+	de.jlo.talendcomp.sap.Driver driver_<%=cid%> = de.jlo.talendcomp.sap.DriverManager.getInstance().getDriverService(<%=serviceBaseUrl%>, null, null, <%=pingTimeout%>);
 <%  } else { %>
 	de.jlo.talendcomp.sap.Driver driver_<%=cid%> = de.jlo.talendcomp.sap.DriverManager.getInstance().getDriverSAPJCO();
 <%  } %>

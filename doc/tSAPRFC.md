@@ -2,7 +2,7 @@
 
 Talend components to read tables of a SAP system through RFC. They use the function module `RFC_READ_TABLE`, which is part of every SAP system, so nothing has to be installed in SAP.
 
-> **Applies to:** component version 4.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 4.2 (`pom.xml`), code state December 2026.
 
 | Component | Purpose |
 |---|---|

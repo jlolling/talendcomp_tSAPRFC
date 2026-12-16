@@ -1,6 +1,7 @@
 package de.jlo.talendcomp.sap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.nio.file.Paths;
@@ -71,6 +72,20 @@ public class TestTemplates {
 			}
 		}
 		assertTrue(String.join("\n", errors), errors.isEmpty());
+	}
+
+	@Test
+	public void testPingTimeout() {
+		JetComponent component = components.get("tSAPRFCConnection");
+		FakeNode node = component.createNode("tSAPRFCConnection_1").setParam("CONNECTION_METHOD", "PROXY_SERVICE");
+		assertTrue(component.generate(JetComponent.BEGIN, node).contains("null, null, 30)"));
+		node.setParam("PING_TIMEOUT", "context.ping_timeout");
+		assertTrue(component.generate(JetComponent.BEGIN, node).contains("null, null, context.ping_timeout)"));
+		node.setParam("PING_TIMEOUT", "");
+		assertTrue(component.generate(JetComponent.BEGIN, node).contains("null, null, null)"));
+		// hidden with the local driver, must have no effect
+		node.setParam("PING_TIMEOUT", "77").setParam("CONNECTION_METHOD", "LOCAL_SAP_JCO_LIB");
+		assertFalse(component.generate(JetComponent.BEGIN, node).contains("77"));
 	}
 
 }
