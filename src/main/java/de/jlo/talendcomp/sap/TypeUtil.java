@@ -74,6 +74,27 @@ public final class TypeUtil {
 		}
 	}
 	
+	/**
+	 * SAP writes the sign of negative numbers at the end: 100.00-
+	 * @return the number with a leading sign
+	 */
+	private static String moveTrailingMinus(String value) {
+		value = value.trim();
+		if (value.length() > 1 && value.endsWith("-") && value.startsWith("-") == false && value.startsWith("+") == false) {
+			return "-" + value.substring(0, value.length() - 1).trim();
+		}
+		return value;
+	}
+	
+	/**
+	 * Empty SAP dates (00000000) and time stamps (00000000000000).
+	 * 000000 is not included because this is the time midnight.
+	 */
+	private static boolean isEmptySapDate(String value) {
+		value = value.trim();
+		return "00000000".equals(value) || "0000-00-00".equals(value) || "00000000000000".equals(value);
+	}
+	
 	public static Object convertToDatatype(String value, String dataType, String options) throws Exception {
 		if (value != null && value.trim().isEmpty() == false) {
 			value = value.trim();
@@ -112,7 +133,7 @@ public final class TypeUtil {
 	 * @return the resulting Date
 	 */
 	public static Date convertToDate(String value, String pattern) throws Exception {
-		if (value == null || value.isEmpty()) {
+		if (value == null || value.isEmpty() || isEmptySapDate(value)) {
 			return null;
 		}
 		if (pattern == null) {
@@ -193,6 +214,7 @@ public final class TypeUtil {
 	 * Parses the complete value as number. Trailing or unknown characters are not accepted.
 	 */
 	private static BigDecimal parseStrictNumber(String value) throws Exception {
+		value = moveTrailingMinus(value);
 		DecimalFormat decfrm = getNumberFormat(DEFAULT_LOCALE);
 		decfrm.setParseBigDecimal(true);
 		ParsePosition pp = new ParsePosition(0);
@@ -226,7 +248,7 @@ public final class TypeUtil {
 		if (value == null || value.isEmpty()) {
 			return null;
 		}
-		return Short.parseShort(value);
+		return Short.parseShort(moveTrailingMinus(value));
 	}
 
 	public static Character convertToChar(String value) throws Exception {
@@ -248,14 +270,14 @@ public final class TypeUtil {
 		if (value == null || value.isEmpty()) {
 			return null;
 		}
-		return Float.parseFloat(value);
+		return Float.parseFloat(moveTrailingMinus(value));
 	}
 
 	public static Long convertToLong(String value) throws Exception {
 		if (value == null || value.isEmpty()) {
 			return null;
 		}
-		return Long.parseLong(value);
+		return Long.parseLong(moveTrailingMinus(value));
 	}
 
 		public static BigDecimal convertToBigDecimal(String value) throws Exception {

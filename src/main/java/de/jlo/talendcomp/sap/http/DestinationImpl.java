@@ -3,6 +3,9 @@
  */
 package de.jlo.talendcomp.sap.http;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -21,6 +24,8 @@ import de.jlo.talendcomp.sap.TableInput;
 public class DestinationImpl implements Destination {
 	
 	private HttpClient httpClient = null;
+	// clients of the table inputs which are not finished yet
+	private final Set<HttpClient> openQueryClients = ConcurrentHashMap.newKeySet();
 	private ObjectNode destinationNode = null;
 	private final static ObjectMapper objectMapper = new ObjectMapper();
 	
@@ -69,12 +74,23 @@ public class DestinationImpl implements Destination {
 
 	@Override
 	public TableInput createTableInput() {
-		TableInputImpl in = new TableInputImpl(httpClient, destinationNode);
-		return in;
+		// every table input gets its own client, otherwise nested or parallel queries would interrupt each other
+		HttpClient queryClient;
+		try {
+			queryClient = httpClient.createNewInstance();
+		} catch (Exception e) {
+			throw new IllegalStateException("Create http client for table input failed: " + e.getMessage(), e);
+		}
+		openQueryClients.add(queryClient);
+		return new TableInputImpl(queryClient, destinationNode, () -> openQueryClients.remove(queryClient));
 	}
 	
 	@Override
 	public void close() {
+		for (HttpClient queryClient : openQueryClients) {
+			queryClient.closeClient();
+		}
+		openQueryClients.clear();
 		httpClient.closeClient();
 	}
 
