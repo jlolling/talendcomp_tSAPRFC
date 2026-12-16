@@ -60,6 +60,7 @@ public class HttpClient {
 	private int socketTimeout = 0;
 	private int countQueryRuns = 0;
 	private int maxQueriesBeforeReconnect = 2;
+	private static final int PING_TIMEOUT_SECONDS = 30;
 	private InputStream contentInputStream = null;
 	
 	public HttpClient(String baseUrl, String user, String password, int timeout, int socketTimeout) throws Exception {
@@ -75,6 +76,13 @@ public class HttpClient {
 		this.timeout = timeout;
 		this.socketTimeout = socketTimeout;
 		createCloseableClient();
+	}
+	
+	/**
+	 * Creates an independent client for the same service. A client can only read one response at a time.
+	 */
+	HttpClient createNewInstance() throws Exception {
+		return new HttpClient(baseUrl, user, password, timeout, socketTimeout);
 	}
 	
 	public void reconnect() throws Exception {
@@ -209,14 +217,18 @@ public class HttpClient {
 	}
 
 	public void sapping(JsonNode destinationNode) throws Exception {
-		BufferedReader resultReader = post("sap-ping", destinationNode, false, 5000);
+		BufferedReader resultReader = post("sap-ping", destinationNode, false, PING_TIMEOUT_SECONDS);
 		releaseCurrentConnections();
 		if (resultReader != null) {
 			resultReader.close();
 		}
 	}
 	
+	/**
+	 * @param timeout read timeout in seconds
+	 */
 	private BufferedReader post(String path, JsonNode payload, boolean expectResponse, int timeout) throws Exception {
+		createCloseableClient(); // does nothing if the client is still open
 		String url = baseUrl + path;
 		if (LOG.isDebugEnabled()) {
 			LOG.debug("POST " + url + " body: " + redactedPayload(payload));

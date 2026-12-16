@@ -26,6 +26,7 @@ public class TableInputImpl implements TableInput {
 	private int totalRows = 0;
 	private int timeout = 10000;
 	private boolean endReached = false;
+	private Runnable closeListener = null;
 
 	@Override
 	public void setReadTimeout(Integer timeout) {
@@ -41,6 +42,21 @@ public class TableInputImpl implements TableInput {
 	public void setUseTestMode(boolean useTestMode, int countTestRecords) {
 		this.useTestMode = useTestMode;
 		this.countTestRecords = countTestRecords;
+	}
+
+	/**
+	 * @param closeListener called when the query is finished or failed and the http client is closed
+	 */
+	TableInputImpl(HttpClient httpClient, ObjectNode destNode, Runnable closeListener) {
+		this(httpClient, destNode);
+		this.closeListener = closeListener;
+	}
+
+	private void closeClient() {
+		httpClient.closeClient();
+		if (closeListener != null) {
+			closeListener.run();
+		}
 	}
 
 	public TableInputImpl(HttpClient httpClient, ObjectNode destNode) {
@@ -107,7 +123,12 @@ public class TableInputImpl implements TableInput {
 	@Override
 	public void execute() throws Exception {
 		endReached = false;
-		resultReader = httpClient.query(requestNode, useTestMode, countTestRecords, timeout);
+		try {
+			resultReader = httpClient.query(requestNode, useTestMode, countTestRecords, timeout);
+		} catch (Exception e) {
+			closeClient();
+			throw e;
+		}
 		String totalRowStr = httpClient.getResponseHeaderValue("total-rows");
 		if (totalRowStr != null && totalRowStr.trim().isEmpty() == false) {
 			try {
@@ -161,8 +182,7 @@ public class TableInputImpl implements TableInput {
 		if (rawLine.contains("]") && rawLine.contains("[") == false) {
 			// we found the end marker of the result array: the whole result was received
 			endReached = true;
-			httpClient.releaseCurrentConnections();
-			resultReader.close();
+			closeClient();
 			return false;
 		}
 		if (rawLine.endsWith(",")) {
@@ -197,11 +217,7 @@ public class TableInputImpl implements TableInput {
 	 * The stream ended without the end marker of the result array. The data is incomplete.
 	 */
 	private Exception streamEndedEarly() {
-		try {
-			resultReader.close();
-		} catch (Exception e) {
-			// ignore, we report the real problem
-		}
+		closeClient();
 		return new Exception("The result stream ended before the end marker of the result array was received. Incomplete data! Last row index: " + currentIndex + " last raw line: " + currentRawLine);
 	}
 
@@ -212,7 +228,8 @@ public class TableInputImpl implements TableInput {
 
 	@Override
 	public String getFunctionDescription() {
-		return requestNode.toString();
+		// the request contains the SAP password, it must not be visible in QUERY_DESC
+		return HttpClient.redactedPayload(requestNode);
 	}
 
 	@Override
