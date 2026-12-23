@@ -11,3 +11,6 @@ The components can be downloaded in the [release section](https://github.com/jlo
 Please refer to the [documentation](doc/tSAPRFC.md) for installation, connection types and a quick start.
 
 If the SAP table has field names with `/` or spaces, set the actual SAP field name as *Db Column* in the schema and use a simple name as *Column*, see [Schema](doc/tSAPRFCTableInput.md#schema).
+
+## Compatibility
+The components work with Talend Studio and with [Talaxie](https://talaxie.github.io/) ([talaxie.deilink.fr](https://talaxie.deilink.fr)), the open source alternative to Talend Studio.
