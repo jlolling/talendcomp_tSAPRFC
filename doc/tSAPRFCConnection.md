@@ -2,7 +2,7 @@
 
 Sets up the connection to a SAP system for the other components of the [tSAPRFC suite](tSAPRFC.md) and checks it.
 
-> **Applies to:** component version 4.2 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 4.3 (`pom.xml`), code state December 2026.
 > The column *Input* of the table is explained in [Parameter input kinds](tSAPRFC.md#parameter-input-kinds).
 
 ## How it works
@@ -25,12 +25,13 @@ Sets up the connection to a SAP system for the other components of the [tSAPRFC 
 | Language | `LANGUAGE` | Java code (String) | `"EN"` | Logon language. |
 | Host name | `HOSTNAME` | Java code (String) | – | Host name or IP address of the application server or message server. With the service it must be reachable from the proxy server. |
 | System number | `SYSTEMNUMBER` | Java code (String) | – | Two digits in quotes, for example `"00"`. Only visible with *Application Server*. |
+| R3 name | `R3NAME` | Java code (String) | – | Optional. Name of the SAP system (R/3 name, system ID), for example `"PRD"`. Not used for the connection, only to document which system is read (data lineage, e.g. tAnalyseTalendJobs delivers it as DATABASE). Only visible with *Application Server*. |
 | System ID | `SYSTEMID` | Java code (String) | – | Name of the SAP system (R/3 name), for example `"PRD"`. Only visible with *Message Server*. |
 | Group Name | `GROUPNAME` | Java code (String) | `"Public"` | Logon group. Only visible with *Message Server*. |
 | Connection Type | `CONNECTION_METHOD` | Closed list: *Open Source SAP RFC Service* (`PROXY_SERVICE`), *Local SAP JCo driver (deprecated)* (`LOCAL_SAP_JCO_LIB`) | Local SAP JCo driver | Way to SAP, see [Connection types](tSAPRFC.md#connection-types). |
 | URL of Open Source SAP RFC Service | `PROXY_SERVICE_URL` | Java code (String) | `"http://localhost:9999"` | Base URL of the service without an endpoint. Only visible with *Open Source SAP RFC Service*. |
 
-All visible settings are required. *Server Type*, *System ID*, *Group Name*, *Connection Type* and the URL are not filled from the repository and must be set in the component.
+All visible settings except *R3 name* are required. *Server Type*, *System ID*, *Group Name*, *Connection Type* and the URL are not filled from the repository and must be set in the component.
 
 ## Advanced settings
 
