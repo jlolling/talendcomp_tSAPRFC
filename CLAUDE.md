@@ -21,5 +21,6 @@ Java 17 (`<release>17</release>`, since version 4.0); `cimt-talendcomp-maven-plu
 - `src/main/components/<Name>/`: `<Name>_java.xml` (descriptor), `*.javajet` (code-generation templates), `<Name>_messages.properties` (labels, `LONG_NAME` required) and the icon. A parameter change usually touches all three plus the library.
 - Components: tSAPRFCConnection, tSAPRFCTableInput, tSAPRFCClose. Each has its own plugin `<execution>` in `pom.xml`.
   Only tSAPRFCConnection bundles the jars; the others set `noJars` and need a jar-bundling component in the same job.
+- `sapjco3.jar` is a `system` dependency (`sapjco3Path` in `~/.m2/settings.xml`) and must never be in the component folder or a release zip (SAP license): `excludeScopes` keeps `system`; the hand-written IMPORT of tSAPRFCConnection (`keepImports`) lets Studio take it as module.
 - Generated at `install`, do not hand-edit: the `<IMPORTS>` block and HEADER `VERSION`/`RELEASE_DATE` in `_java.xml`, and jars in the component folders. Bump the version in `pom.xml`.
 - `org/apache/http/impl/io/ChunkedInputStream.java` is a patched copy that shadows the Apache HttpCore class.

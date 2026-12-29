@@ -98,7 +98,8 @@
 					<studioUserComponentFolder>${custom_component_folder}</studioUserComponentFolder>
 					<useTalendLibrariesMavenLocation>false</useTalendLibrariesMavenLocation>
 					<keepImports>true</keepImports>
-					<excludeScopes>test,provided</excludeScopes>
+					<!-- system: sapjco3.jar must not be redistributed (SAP license), the job gets it as Studio module -->
+					<excludeScopes>system,test,provided</excludeScopes>
 				</configuration>
 				<executions>
 					<execution>
